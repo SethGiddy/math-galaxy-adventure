@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Math Galaxy Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #00cec9;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+            --pink: #fd79a8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #0c0c2c 0%, #1a1a4e 50%, #2d1b69 100%);
+            min-height: 100vh;
+        }
+
+        /* Stars Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Welcome Screen */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .game-title {
+            font-size: 3rem;
+            color: white;
+            text-shadow: 0 0 20px var(--secondary), 0 0 40px var(--primary);
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px var(--secondary), 0 0 40px var(--primary); }
+            to { text-shadow: 0 0 30px var(--pink), 0 0 60px var(--secondary); }
+        }
+
+        .subtitle {
+            color: #a8a8d8;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .rocket-intro {
+            font-size: 8rem;
+            animation: bounce 1s ease infinite;
+            display: block;
+            margin: 20px 0;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Age Selection */
+        .age-selection {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 500px;
+        }
+
+        .age-selection h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .age-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .age-btn {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .age-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.5);
+        }
+
+        .age-btn.selected {
+            background: linear-gradient(135deg, var(--success), var(--secondary));
+            transform: scale(1.1);
+        }
+
+        .name-input {
+            margin: 20px 0;
+        }
+
+        .name-input input {
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            text-align: center;
+        }
+
+        .name-input input::placeholder {
+            color: #999;
+        }
+
+        .start-btn {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(245, 87, 108, 0.6);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Game Screen */
+        .game-screen {
+            padding: 20px;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+        }
+
+        .player-avatar {
+            font-size: 2rem;
+        }
+
+        .player-name {
+            color: white;
+            font-weight: bold;
+        }
+
+        .player-age {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Space Journey Visual */
+        .journey-container {
+            background: linear-gradient(180deg, #0c0c2c 0%, #1a1a4e 30%, #2d1b69 60%, #4a2c8a 100%);
+            border-radius: 20px;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .journey-track {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.3));
+        }
+
+        .planet {
+            position: absolute;
+            font-size: 2rem;
+            transition: all 0.5s ease;
+        }
+
+        .rocket-ship {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            transition: bottom 0.5s ease;
+            filter: drop-shadow(0 0 20px rgba(255, 165, 0, 0.8));
+            z-index: 10;
+        }
+
+        .rocket-ship.flying {
+            animation: rocketShake 0.1s ease infinite;
+        }
+
+        @keyframes rocketShake {
+            0%, 100% { transform: translateX(-50%) rotate(-2deg); }
+            50% { transform: translateX(-50%) rotate(2deg); }
+        }
+
+        .flame {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            animation: flame 0.2s ease infinite;
+        }
+
+        @keyframes flame {
+            0%, 100% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+            50% { opacity: 0.7; transform: translateX(-50%) scaleY(0.8); }
+        }
+
+        .collected-star {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: collectStar 0.5s ease forwards;
+        }
+
+        @keyframes collectStar {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2) translateY(-30px); opacity: 0; }
+        }
+
+        /* Step Counter */
+        .step-counter {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .step-progress {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .step-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.completed {
+            background: linear-gradient(135deg, var(--success), var(--secondary));
+            transform: scale(1.1);
+        }
+
+        .step-dot.current {
+            background: linear-gradient(135deg, var(--warning), #f39c12);
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(253, 203, 110, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(253, 203, 110, 0); }
+        }
+
+        .step-message {
+            color: #a8a8d8;
+            font-size: 1.1rem;
+        }
+
+        /* Walk Button */
+        .walk-btn {
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--secondary), var(--success));
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 206, 201, 0.4);
+            display: block;
+            margin: 20px auto;
+        }
+
+        .walk-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0, 206, 201, 0.6);
+        }
+
+        .walk-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Math Challenge Modal */
+        .math-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .math-modal.active {
+            display: flex;
+        }
+
+        .math-card {
+            background: linear-gradient(135deg, #1e1e4a, #2d2d6d);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 0 50px rgba(0, 206, 201, 0.3);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .challenge-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .challenge-title {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .equation {
+            font-size: 3rem;
+            color: white;
+            margin: 30px 0;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .answer-btn {
+            padding: 20px;
+            font-size: 2rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .answer-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        .answer-btn.correct {
+            background: var(--success);
+            animation: correctPulse 0.5s ease;
+        }
+
+        .answer-btn.wrong {
+            background: var(--danger);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Feedback */
+        .feedback {
+            display: none;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, var(--success), #55efc4);
+            color: white;
+        }
+
+        .feedback.wrong {
+            background: linear-gradient(135deg, var(--danger), #fab1a0);
+            color: white;
+        }
+
+        .continue-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--primary), var(--pink));
+            color: white;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .continue-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Progress Dashboard */
+        .dashboard-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--pink));
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .dashboard-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .dashboard-modal.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dashboard-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-title {
+            color: white;
+            font-size: 2rem;
+        }
+
+        .close-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: var(--danger);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .progress-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--secondary);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .progress-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .progress-card-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-card-value {
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .progress-card-label {
+            color: #a8a8d8;
+            font-size: 0.9rem;
+        }
+
+        /* Growth Chart */
+        .growth-chart {
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 10px;
+            padding: 20px 0;
+        }
+
+        .chart-bar {
+            flex: 1;
+            max-width: 60px;
+            background: linear-gradient(180deg, var(--secondary), var(--primary));
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            transition: height 0.5s ease;
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #a8a8d8;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .chart-bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Achievements */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .achievement {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .achievement.unlocked {
+            background: rgba(0, 206, 201, 0.2);
+            border-color: var(--secondary);
+        }
+
+        .achievement.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .achievement-name {
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .achievement-desc {
+            color: #a8a8d8;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* Level Up Animation */
+        .level-up-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .level-up-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .level-up-text {
+            font-size: 4rem;
+            color: var(--warning);
+            text-shadow: 0 0 30px var(--warning);
+            animation: levelUp 1s ease infinite;
+        }
+
+        @keyframes levelUp {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .level-up-icon {
+            font-size: 8rem;
+            margin-bottom: 20px;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s ease forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                top: 100vh;
+                transform: rotate(720deg);
+            }
+        }
+
+        /* Sound Toggle */
+        .sound-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .game-title {
+                font-size: 2rem;
+            }
+
+            .equation {
+                font-size: 2rem;
+            }
+
+            .answer-btn {
+                font-size: 1.5rem;
+                padding: 15px;
+            }
+
+            .journey-container {
+                height: 200px;
+            }
+
+            .stats-bar {
+                justify-content: center;
+            }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        /* Streak Fire */
+        .streak-fire {
+            display: inline-block;
+            animation: fire 0.5s ease infinite;
+        }
+
+        @keyframes fire {
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars Background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Sound Toggle -->
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+    <!-- Dashboard Button -->
+    <button class="dashboard-btn" id="dashboardBtn" onclick="openDashboard()" style="display: none;">📊</button>
+
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="screen welcome-screen active" id="welcomeScreen">
+            <h1 class="game-title">🚀 Math Galaxy Adventure</h1>
+            <p class="subtitle">Journey through space by solving math puzzles!</p>
+            
+            <span class="rocket-intro">🚀</span>
+            
+            <div class="age-selection">
+                <h3>👶 How old are you?</h3>
+                <div class="age-buttons" id="ageButtons">
+                    <!-- Age buttons will be generated -->
+                </div>
+                
+                <div class="name-input">
+                    <input type="text" id="playerName" placeholder="Enter your name, Space Explorer!" maxlength="15">
+                </div>
+                
+                <button class="start-btn" id="startBtn" onclick="startGame()" disabled>
+                    🚀 Launch Adventure!
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen game-screen" id="gameScreen">
+            <div class="game-header">
+                <div class="player-info">
+                    <span class="player-avatar">👨‍🚀</span>
+                    <div>
+                        <div class="player-name" id="displayName">Explorer</div>
+                        <div class="player-age">Age: <span id="displayAge">5</span></div>
+                    </div>
+                </div>
+                
+                <div class="stats-bar">
+                    <div class="stat tooltip" data-tooltip="Stars Collected">
+                        <span class="stat-icon">⭐</span>
+                        <span class="stat-value" id="starsCount">0</span>
+                    </div>
+                    <div class="stat tooltip" data-tooltip="Current Level">
+                        <span class="stat-icon">🏆</span>
+                        <span class="stat-value" id="levelCount">1</span>
+                    </div>
+                    <div class="stat tooltip" data-tooltip="Correct Streak">
+                        <span class="stat-icon" id="streakIcon">🔥</span>
+                        <span class="stat-value" id="streakCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Journey Visual -->
+            <div class="journey-container" id="journeyContainer">
+                <div class="journey-track"></div>
+                <div class="rocket-ship" id="rocketShip">🚀</div>
+                <div class="flame" id="flame" style="display: none;">🔥</div>
+            </div>
+
+            <!-- Step Counter -->
+            <div class="step-counter">
+                <div class="step-progress" id="stepProgress">
+                    <!-- Step dots will be generated -->
+                </div>
+                <p class="step-message" id="stepMessage">Take a step towards the stars! ✨</p>
+            </div>
+
+            <button class="walk-btn" id="walkBtn" onclick="takeStep()">
+                👟 Take a Step!
+            </button>
+        </div>
+    </div>
+
+    <!-- Math Challenge Modal -->
+    <div class="math-modal" id="mathModal">
+        <div class="math-card">
+            <div class="challenge-icon">🧮</div>
+            <h2 class="challenge-title">Fuel Station Challenge!</h2>
+            <p style="color: #a8a8d8;">Solve to power your rocket! ⚡</p>
+            
+            <div class="equation" id="equation">5 + 3 = ?</div>
+            
+            <div class="answer-options" id="answerOptions">
+                <!-- Answer buttons will be generated -->
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <button class="continue-btn" id="continueBtn" onclick="continueGame()" style="display: none;">
+                Continue Journey 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Dashboard Modal -->
+    <div class="dashboard-modal" id="dashboardModal">
+        <div class="dashboard-content">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">📊 Your Progress</h2>
+                <button class="close-btn" onclick="closeDashboard()">×</button>
+            </div>
+
+            <div class="progress-section">
+                <h3 class="section-title">📈 Overall Stats</h3>
+                <div class="progress-grid">
+                    <div class="progress-card">
+                        <div class="progress-card-icon">⭐</div>
+                        <div class="progress-card-value" id="totalStars">0</div>
+                        <div class="progress-card-label">Total Stars</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-card-icon">✅</div>
+                        <div class="progress-card-value" id="totalCorrect">0</div>
+                        <div class="progress-card-label">Correct Answers</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-card-icon">🎯</div>
+                        <div class="progress-card-value" id="accuracy">0%</div>
+                        <div class="progress-card-label">Accuracy</div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-card-icon">🔥</div>
+                        <div class="progress-card-value" id="bestStreak">0</div>
+                        <div class="progress-card-label">Best Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <h3 class="section-title">📊 Growth Over Sessions</h3>
+                <div class="growth-chart" id="growthChart">
+                    <!-- Chart bars will be generated -->
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <h3 class="section-title">🏅 Achievements</h3>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- Achievements will be generated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Overlay -->
+    <div class="level-up-overlay" id="levelUpOverlay">
+        <div class="level-up-icon">🎉</div>
+        <div class="level-up-text">LEVEL UP!</div>
+        <p style="color: white; font-size: 1.5rem; margin-top: 20px;">
+            You reached Level <span id="newLevel">2</span>!
+        </p>
+        <button class="continue-btn" onclick="closeLevelUp()" style="margin-top: 30px;">
+            Awesome! 🚀
+        </button>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            playerName: '',
+            playerAge: 5,
+            stars: 0,
+            level: 1,
+            streak: 0,
+            bestStreak: 0,
+            currentStep: 0,
+            totalSteps: 0,
+            totalCorrect: 0,
+            totalQuestions: 0,
+            rocketPosition: 10,
+            soundEnabled: true,
+            sessionHistory: [],
+            achievements: {}
+        };
+
+        // Achievement Definitions
+        const achievementDefs = [
+            { id: 'first_star', name: 'First Star', desc: 'Get your first star', icon: '⭐', condition: () => gameState.stars >= 1 },
+            { id: 'star_collector', name: 'Star Collector', desc: 'Collect 10 stars', icon: '🌟', condition: () => gameState.stars >= 10 },
+            { id: 'star_master', name: 'Star Master', desc: 'Collect 50 stars', icon: '💫', condition: () => gameState.stars >= 50 },
+            { id: 'streak_3', name: 'Hot Streak', desc: '3 correct in a row', icon: '🔥', condition: () => gameState.bestStreak >= 3 },
+            { id: 'streak_5', name: 'On Fire!', desc: '5 correct in a row', icon: '🔥', condition: () => gameState.bestStreak >= 5 },
+            { id: 'streak_10', name: 'Unstoppable', desc: '10 correct in a row', icon: '💥', condition: () => gameState.bestStreak >= 10 },
+            { id: 'level_2', name: 'Rising Star', desc: 'Reach Level 2', icon: '🚀', condition: () => gameState.level >= 2 },
+            { id: 'level_5', name: 'Space Cadet', desc: 'Reach Level 5', icon: '👨‍🚀', condition: () => gameState.level >= 5 },
+            { id: 'level_10', name: 'Galaxy Hero', desc: 'Reach Level 10', icon: '🦸', condition: () => gameState.level >= 10 },
+            { id: 'perfect_5', name: 'Perfect Round', desc: '5 perfect answers', icon: '💯', condition: () => gameState.totalCorrect >= 5 && gameState.totalCorrect === gameState.totalQuestions },
+            { id: 'explorer', name: 'Explorer', desc: 'Take 50 steps', icon: '🚶', condition: () => gameState.totalSteps >= 50 },
+            { id: 'math_wizard', name: 'Math Wizard', desc: 'Answer 25 correctly', icon: '🧙', condition: () => gameState.totalCorrect >= 25 }
+        ];
+
+        // Audio Context for sounds
+        let audioContext;
+
+        function initAudio() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            if (!audioContext) initAudio();
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            switch(type) {
+                case 'step':
+                    oscillator.frequency.value = 400;
+                    gainNode.gain.value = 0.1;
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                    break;
+                case 'correct':
+                    oscillator.frequency.value = 523.25; // C5
+                    gainNode.gain.value = 0.2;
+                    oscillator.start();
+                    setTimeout(() => oscillator.frequency.value = 659.25, 100); // E5
+                    setTimeout(() => oscillator.frequency.value = 783.99, 200); // G5
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    break;
+                case 'wrong':
+                    oscillator.frequency.value = 200;
+                    gainNode.gain.value = 0.15;
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    break;
+                case 'levelup':
+                    oscillator.type = 'sine';
+                    oscillator.frequency.value = 400;
+                    gainNode.gain.value = 0.2;
+                    oscillator.start();
+                    setTimeout(() => oscillator.frequency.value = 500, 100);
+                    setTimeout(() => oscillator.frequency.value = 600, 200);
+                    setTimeout(() => oscillator.frequency.value = 800, 300);
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                    break;
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('soundBtn').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+            saveGame();
+        }
+
+        // Initialize stars background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Initialize age buttons
+        function createAgeButtons() {
+            const container = document.getElementById('ageButtons');
+            for (let age = 2; age <= 9; age++) {
+                const btn = document.createElement('button');
+                btn.className = 'age-btn';
+                btn.textContent = age;
+                btn.onclick = () => selectAge(age);
+                container.appendChild(btn);
+            }
+        }
+
+        function selectAge(age) {
+            gameState.playerAge = age;
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                btn.classList.toggle('selected', parseInt(btn.textContent) === age);
+            });
+            checkStartButton();
+        }
+
+        function checkStartButton() {
+            const name = document.getElementById('playerName').value.trim();
+            document.getElementById('startBtn').disabled = !name || !gameState.playerAge;
+        }
+
+        // Load saved game
+        function loadGame() {
+            const saved = localStorage.getItem('mathGalaxyGame');
+            if (saved) {
+                const data = JSON.parse(saved);
+                gameState = { ...gameState, ...data };
+            }
+        }
+
+        function saveGame() {
+            localStorage.setItem('mathGalaxyGame', JSON.stringify(gameState));
+        }
+
+        // Start Game
+        function startGame() {
+            gameState.playerName = document.getElementById('playerName').value.trim();
+            
+            document.getElementById('welcomeScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            document.getElementById('dashboardBtn').style.display = 'block';
+            
+            document.getElementById('displayName').textContent = gameState.playerName;
+            document.getElementById('displayAge').textContent = gameState.playerAge;
+            
+            updateStats();
+            createStepDots();
+            createPlanets();
+            updateRocketPosition();
+            saveGame();
+        }
+
+        // Create step dots
+        function createStepDots() {
+            const container = document.getElementById('stepProgress');
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'step-dot';
+                dot.textContent = i < gameState.currentStep ? '✓' : (i + 1);
+                if (i < gameState.currentStep) dot.classList.add('completed');
+                if (i === gameState.currentStep) dot.classList.add('current');
+                container.appendChild(dot);
+            }
+        }
+
+        // Create floating planets
+        function createPlanets() {
+            const container = document.getElementById('journeyContainer');
+            const planets = ['🪐', '🌍', '🌙', '☀️', '⭐', '🌟', '💫'];
+            
+            for (let i = 0; i < 8; i++) {
+                const planet = document.createElement('div');
+                planet.className = 'planet';
+                planet.textContent = planets[Math.floor(Math.random() * planets.length)];
+                planet.style.left = Math.random() * 80 + 10 + '%';
+                planet.style.top = Math.random() * 80 + '%';
+                planet.style.opacity = 0.3 + Math.random() * 0.4;
+                planet.style.fontSize = (0.8 + Math.random()) + 'rem';
+                container.appendChild(planet);
+            }
+        }
+
+        // Update stats display
+        function updateStats() {
+            document.getElementById('starsCount').textContent = gameState.stars;
+            document.getElementById('levelCount').textContent = gameState.level;
+            document.getElementById('streakCount').textContent = gameState.streak;
+            
+            const streakIcon = document.getElementById('streakIcon');
+            if (gameState.streak >= 3) {
+                streakIcon.innerHTML = '<span class="streak-fire">🔥</span>';
+            } else {
+                streakIcon.textContent = '🔥';
+            }
+        }
+
+        // Update rocket position
+        function updateRocketPosition() {
+            const rocket = document.getElementById('rocketShip');
+            const flame = document.getElementById('flame');
+            rocket.style.bottom = gameState.rocketPosition + '%';
+            flame.style.bottom = (gameState.rocketPosition - 8) + '%';
+        }
+
+        // Take a step
+        function takeStep() {
+            gameState.currentStep++;
+            gameState.totalSteps++;
+            
+            playSound('step');
+            
+            // Animate rocket
+            const rocket = document.getElementById('rocketShip');
+            const flame = document.getElementById('flame');
+            rocket.classList.add('flying');
+            flame.style.display = 'block';
+            
+            gameState.rocketPosition = Math.min(gameState.rocketPosition + 3, 85);
+            updateRocketPosition();
+            
+            setTimeout(() => {
+                rocket.classList.remove('flying');
+                flame.style.display = 'none';
+            }, 500);
+            
+            // Collect random star
+            if (Math.random() > 0.6) {
+                collectStar();
+            }
+            
+            createStepDots();
+            
+            // Check if we need to show math challenge
+            if (gameState.currentStep >= 5) {
+                document.getElementById('stepMessage').textContent = '🧮 Math Challenge Time!';
+                setTimeout(() => showMathChallenge(), 800);
+            } else {
+                document.getElementById('stepMessage').textContent = `${5 - gameState.currentStep} more steps to fuel station! ✨`;
+            }
+            
+            checkAchievements();
+            saveGame();
+        }
+
+        // Collect star animation
+        function collectStar() {
+            gameState.stars++;
+            updateStats();
+            
+            const container = document.getElementById('journeyContainer');
+            const star = document.createElement('div');
+            star.className = 'collected-star';
+            star.textContent = '⭐';
+            star.style.left = '50%';
+            star.style.top = '50%';
+            container.appendChild(star);
+            
+            setTimeout(() => star.remove(), 500);
+        }
+
+        // Generate math equation based on age
+        function generateEquation() {
+            const age = gameState.playerAge;
+            let num1, num2, operator, answer;
+            
+            // Difficulty based on age and level
+            const maxNum = Math.min(age + gameState.level, 20);
+            
+            if (age <= 4) {
+                // Simple counting and small addition
+                num1 = Math.floor(Math.random() * 5) + 1;
+                num2 = Math.floor(Math.random() * 5) + 1;
+                operator = '+';
+                answer = num1 + num2;
+            } else if (age <= 6) {
+                // Addition and subtraction up to 10
+                const ops = ['+', '-'];
+                operator = ops[Math.floor(Math.random() * ops.length)];
+                
+                if (operator === '+') {
+                    num1 = Math.floor(Math.random() * maxNum) + 1;
+                    num2 = Math.floor(Math.random() * maxNum) + 1;
+                    answer = num1 + num2;
+                } else {
+                    num1 = Math.floor(Math.random() * maxNum) + 5;
+                    num2 = Math.floor(Math.random() * num1);
+                    answer = num1 - num2;
+                }
+            } else {
+                // Addition, subtraction, and simple multiplication
+                const ops = ['+', '-', '×'];
+                operator = ops[Math.floor(Math.random() * ops.length)];
+                
+                if (operator === '+') {
+                    num1 = Math.floor(Math.random() * maxNum) + 1;
+                    num2 = Math.floor(Math.random() * maxNum) + 1;
+                    answer = num1 + num2;
+                } else if (operator === '-') {
+                    num1 = Math.floor(Math.random() * maxNum) + 10;
+                    num2 = Math.floor(Math.random() * num1);
+                    answer = num1 - num2;
+                } else {
+                    num1 = Math.floor(Math.random() * 5) + 1;
+                    num2 = Math.floor(Math.random() * 5) + 1;
+                    answer = num1 * num2;
+                }
+            }
+            
+            return {
+                equation: `${num1} ${operator} ${num2} = ?`,
+                answer: answer,
+                num1: num1,
+                num2: num2,
+                operator: operator
+            };
+        }
+
+        // Generate wrong answers
+        function generateOptions(correctAnswer) {
+            const options = [correctAnswer];
+            
+            while (options.length < 4) {
+                // Generate wrong answers close to the correct one
+                const offset = Math.floor(Math.random() * 5) + 1;
+                const wrongAnswer = Math.random() > 0.5 
+                    ? correctAnswer + offset 
+                    : Math.max(0, correctAnswer - offset);
+                
+                if (!options.includes(wrongAnswer)) {
+                    options.push(wrongAnswer);
+                }
+            }
+            
+            // Shuffle options
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        // Show math challenge
+        let currentEquation;
+        
+        function showMathChallenge() {
+            currentEquation = generateEquation();
+            const options = generateOptions(currentEquation.answer);
+            
+            document.getElementById('equation').textContent = currentEquation.equation;
+            
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+            
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('continueBtn').style.display = 'none';
+            document.getElementById('mathModal').classList.add('active');
+        }
+
+        // Check answer
+        function checkAnswer(selected, button) {
+            gameState.totalQuestions++;
+            const feedback = document.getElementById('feedback');
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach(btn => btn.onclick = null); // Disable all buttons
+            
+            if (selected === currentEquation.answer) {
+                // Correct!
+                button.classList.add('correct');
+                gameState.totalCorrect++;
+                gameState.streak++;
+                gameState.bestStreak = Math.max(gameState.bestStreak, gameState.streak);
+                gameState.stars += 2;
+                
+                playSound('correct');
+                
+                const messages = [
+                    '🎉 Fantastic! You did it!',
+                    '⭐ Amazing! You\'re a star!',
+                    '🚀 Awesome! Keep flying high!',
+                    '💪 Super! You\'re so smart!',
+                    '🌟 Brilliant! Well done!'
+                ];
+                feedback.textContent = messages[Math.floor(Math.random() * messages.length)] + ' +2 ⭐';
+                feedback.className = 'feedback correct show';
+                
+                createConfetti();
+            } else {
+                // Wrong
+                button.classList.add('wrong');
+                gameState.streak = 0;
+                
+                playSound('wrong');
+                
+                // Highlight correct answer
+                buttons.forEach(btn => {
+                    if (parseInt(btn.textContent) === currentEquation.answer) {
+                        btn.classList.add('correct');
+                    }
+                });
+                
+                const messages = [
+                    `Nice try! The answer is ${currentEquation.answer}`,
+                    `Almost! ${currentEquation.num1} ${currentEquation.operator} ${currentEquation.num2} = ${currentEquation.answer}`,
+                    `Keep trying! The answer was ${currentEquation.answer}`,
+                    `Don't worry! Practice makes perfect! Answer: ${currentEquation.answer}`
+                ];
+                feedback.textContent = '💪 ' + messages[Math.floor(Math.random() * messages.length)];
+                feedback.className = 'feedback wrong show';
+            }
+            
+            updateStats();
+            checkLevelUp();
+            checkAchievements();
+            saveGame();
+            
+            document.getElementById('continueBtn').style.display = 'block';
+        }
+
+        // Create confetti
+        function createConfetti() {
+            const colors = ['#f093fb', '#f5576c', '#4facfe', '#00f2fe', '#43e97b', '#38f9d7', '#ffecd2', '#fcb69f'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // Check for level up
+        function checkLevelUp() {
+            const starsForNextLevel = gameState.level * 10;
+            
+            if (gameState.stars >= starsForNextLevel) {
+                gameState.level++;
+                playSound('levelup');
+                
+                document.getElementById('newLevel').textContent = gameState.level;
+                document.getElementById('levelUpOverlay').classList.add('active');
+                createConfetti();
+            }
+        }
+
+        function closeLevelUp() {
+            document.getElementById('levelUpOverlay').classList.remove('active');
+        }
+
+        // Continue game
+        function continueGame() {
+            document.getElementById('mathModal').classList.remove('active');
+            gameState.currentStep = 0;
+            createStepDots();
+            document.getElementById('stepMessage').textContent = 'Take a step towards the stars! ✨';
+            
+            // Record session
+            gameState.sessionHistory.push({
+                date: new Date().toLocaleDateString(),
+                stars: gameState.stars,
+                accuracy: gameState.totalQuestions > 0 
+                    ? Math.round((gameState.totalCorrect / gameState.totalQuestions) * 100) 
+                    : 0
+            });
+            
+            // Keep only last 7 sessions
+            if (gameState.sessionHistory.length > 7) {
+                gameState.sessionHistory = gameState.sessionHistory.slice(-7);
+            }
+            
+            saveGame();
+        }
+
+        // Dashboard functions
+        function openDashboard() {
+            updateDashboard();
+            document.getElementById('dashboardModal').classList.add('active');
+        }
+
+        function closeDashboard() {
+            document.getElementById('dashboardModal').classList.remove('active');
+        }
+
+        function updateDashboard() {
+            // Update stats
+            document.getElementById('totalStars').textContent = gameState.stars;
+            document.getElementById('totalCorrect').textContent = gameState.totalCorrect;
+            document.getElementById('bestStreak').textContent = gameState.bestStreak;
+            
+            const accuracy = gameState.totalQuestions > 0 
+                ? Math.round((gameState.totalCorrect / gameState.totalQuestions) * 100) 
+                : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            // Update growth chart
+            updateGrowthChart();
+            
+            // Update achievements
+            updateAchievements();
+        }
+
+        function updateGrowthChart() {
+            const chart = document.getElementById('growthChart');
+            chart.innerHTML = '';
+            
+            const history = gameState.sessionHistory.length > 0 
+                ? gameState.sessionHistory 
+                : [{ date: 'Today', accuracy: 0 }];
+            
+            const maxAccuracy = Math.max(...history.map(h => h.accuracy), 100);
+            
+            history.forEach((session, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                bar.style.height = (session.accuracy / maxAccuracy * 150) + 'px';
+                bar.innerHTML = `
+                    <span class="chart-bar-value">${session.accuracy}%</span>
+                    <span class="chart-bar-label">Day ${index + 1}</span>
+                `;
+                chart.appendChild(bar);
+            });
+        }
+
+        function updateAchievements() {
+            const grid = document.getElementById('achievementsGrid');
+            grid.innerHTML = '';
+            
+            achievementDefs.forEach(ach => {
+                const isUnlocked = ach.condition();
+                gameState.achievements[ach.id] = isUnlocked;
+                
+                const div = document.createElement('div');
+                div.className = `achievement ${isUnlocked ? 'unlocked' : 'locked'}`;
+                div.innerHTML = `
+                    <div class="achievement-icon">${ach.icon}</div>
+                    <div class="achievement-name">${ach.name}</div>
+                    <div class="achievement-desc">${ach.desc}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        function checkAchievements() {
+            let newAchievement = false;
+            
+            achievementDefs.forEach(ach => {
+                const wasUnlocked = gameState.achievements[ach.id];
+                const isUnlocked = ach.condition();
+                
+                if (isUnlocked && !wasUnlocked) {
+                    newAchievement = true;
+                    gameState.achievements[ach.id] = true;
+                }
+            });
+            
+            if (newAchievement) {
+                // Could show achievement notification here
+                saveGame();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            createAgeButtons();
+            loadGame();
+            
+            // Set up name input listener
+            document.getElementById('playerName').addEventListener('input', checkStartButton);
+            
+            // Restore saved name if exists
+            if (gameState.playerName) {
+                document.getElementById('playerName').value = gameState.playerName;
+            }
+            
+            // Restore selected age
+            if (gameState.playerAge) {
+                document.querySelectorAll('.age-btn').forEach(btn => {
+                    btn.classList.toggle('selected', parseInt(btn.textContent) === gameState.playerAge);
+                });
+            }
+            
+            checkStartButton();
+        });
+    </script>
+</body>
+</html>
